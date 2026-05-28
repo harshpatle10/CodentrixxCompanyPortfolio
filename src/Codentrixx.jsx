@@ -52,7 +52,7 @@ You can now split it component by component.
 */
 
 import React, { useEffect, useMemo, useState } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from "framer-motion";
 
 const LOGO_SRC = "/logocodentrixx.png";
 
@@ -61,9 +61,10 @@ const company = {
   headline: "We Design Futuristic Digital Experiences",
   subline:
     "A creative technology portfolio for AI products, web platforms, cloud systems, analytics dashboards and automation solutions.",
-  email: "info@codentrixx.com",
-  phone: "+91 82696 73238",
-  location: "Bhopal • Bengaluru • Remote",
+  email: "info@codentrixx.in",
+  phone: "+91 6260677238",
+  location:
+    "C-16, 2nd Floor Above Central Bank near Reliance Trends Indrapuri, Bhopal, MP India",
 };
 
 const nav = ["Studio", "Services", "Work", "About", "Process", "Contact"];
@@ -78,10 +79,34 @@ const services = [
 ];
 
 const works = [
-  { title: "AI Hiring Intelligence", type: "AI Platform", stat: "92% faster screening", image: "https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=1400&q=80" },
-  { title: "Enterprise Analytics Hub", type: "Dashboard", stat: "50M+ records", image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1400&q=80" },
-  { title: "Cloud Commerce Engine", type: "E-Commerce", stat: "99.9% uptime", image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1400&q=80" },
-  { title: "Secure Admin OS", type: "Cybersecurity", stat: "Role-based access", image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1400&q=80" },
+  {
+    title: "AI Hiring Intelligence",
+    type: "AI Platform",
+    stat: "92% faster screening",
+    image: "https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=1400&q=80",
+    points: ["AI resume screening", "Role-based dashboards", "Smart application tracking"],
+  },
+  {
+    title: "Enterprise Analytics Hub",
+    type: "Dashboard",
+    stat: "50M+ records",
+    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1400&q=80",
+    points: ["Big data visualization", "Advanced pagination", "Real-time business reports"],
+  },
+  {
+    title: "Cloud Commerce Engine",
+    type: "E-Commerce",
+    stat: "99.9% uptime",
+    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1400&q=80",
+    points: ["Secure checkout flow", "Order management", "Cloud-ready deployment"],
+  },
+  {
+    title: "Secure Admin OS",
+    type: "Cybersecurity",
+    stat: "Role-based access",
+    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1400&q=80",
+    points: ["JWT authentication", "RBAC security", "Admin monitoring system"],
+  },
 ];
 
 const stats = [
@@ -109,6 +134,27 @@ const values = [
   ["Long-Term Support", "We provide maintenance, upgrades and technical guidance after launch."],
 ];
 
+const whyChoose = [
+  ["01", "Premium UI Design", "Modern, clean and conversion-focused interfaces that improve brand trust."],
+  ["02", "Scalable Development", "Frontend, backend, database and deployment with proper architecture."],
+  ["03", "Growth Focused", "Solutions designed to improve reach, leads, automation and business performance."],
+];
+
+const solutions = [
+  ["Startup Launch Kit", "Landing page, product website, MVP dashboard and basic automation."],
+  ["Enterprise Platform", "Secure admin panels, analytics dashboards, workflows and integrations."],
+  ["AI Automation Suite", "Chatbots, recommendation engines, prediction tools and smart business flows."],
+  ["Cloud Modernization", "Docker, AWS, CI/CD setup, monitoring and scalable deployment support."],
+];
+
+const achievements = [
+  ["7+", "Business Domains"],
+  ["24/7", "Support Mindset"],
+  ["100%", "Responsive Layout"],
+  ["Fast", "SEO Friendly Build"],
+];
+
+
 const testimonials = [
   ["Rahul Sharma", "Startup Founder", "Codentrixx converted our rough idea into a premium digital product with clean design and smooth performance."],
   ["Priya Mehta", "Business Owner", "The dashboard helped our team understand business data quickly. The UI quality and delivery process were excellent."],
@@ -121,6 +167,10 @@ const faqs = [
   ["Do you provide support after delivery?", "Yes. We provide bug fixes, updates, hosting help, performance improvements and feature upgrades."],
   ["Which tech stack do you use?", "React, Tailwind CSS, Java Spring Boot, Node.js, Python, MySQL, MongoDB, Docker and AWS."],
 ];
+
+const smoothEase = [0.22, 1, 0.36, 1];
+const softSpring = { type: "spring", stiffness: 140, damping: 24, mass: 0.8 };
+const hoverSpring = { type: "spring", stiffness: 180, damping: 20, mass: 0.7 };
 
 const tests = [
   () => company.name.length > 0,
@@ -138,13 +188,14 @@ export function runDataTests() {
   return failed.length === 0;
 }
 
-function LogoMark() {
+function LogoMark({ compact = false }) {
+  const [logoError, setLogoError] = useState(false);
   return (
-  <div className="w-[150px] rounded-[28px] border border-cyan-300/20 bg-white/5 px-0 py-0 backdrop-blur-2xl shadow-[0_0_45px_rgba(34,211,238,.12)]">
+    <div className="w-[150px] rounded-[28px] border border-cyan-300/20 bg-white/5 px-0 py-1 backdrop-blur-2xl shadow-[0_0_45px_rgba(34,211,238,.12)]">
   <img
     src={LOGO_SRC}
     alt="Codentrixx Logo"
-    className="w-full h-18 object-contain scale-125"
+    className="w-full h-16 object-contain scale-125"
   />
 </div>
   );
@@ -153,8 +204,8 @@ function LogoMark() {
 function MagneticButton({ children, href = "#contact", variant = "primary" }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const springX = useSpring(x, { stiffness: 180, damping: 12 });
-  const springY = useSpring(y, { stiffness: 180, damping: 12 });
+  const springX = useSpring(x, { stiffness: 120, damping: 18, mass: 0.6 });
+  const springY = useSpring(y, { stiffness: 120, damping: 18, mass: 0.6 });
 
   return (
     <motion.a
@@ -162,8 +213,8 @@ function MagneticButton({ children, href = "#contact", variant = "primary" }) {
       style={{ x: springX, y: springY }}
       onMouseMove={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();
-        x.set((e.clientX - rect.left - rect.width / 2) * 0.18);
-        y.set((e.clientY - rect.top - rect.height / 2) * 0.18);
+        x.set((e.clientX - rect.left - rect.width / 2) * 0.1);
+        y.set((e.clientY - rect.top - rect.height / 2) * 0.1);
       }}
       onMouseLeave={() => {
         x.set(0);
@@ -205,27 +256,28 @@ function CursorAura() {
       <motion.div
         className="pointer-events-none fixed z-[999] hidden rounded-full border border-cyan-300/70 mix-blend-difference md:block"
         animate={{ x: pos.x - (hovering ? 28 : 14), y: pos.y - (hovering ? 28 : 14), width: hovering ? 56 : 28, height: hovering ? 56 : 28 }}
-        transition={{ type: "spring", stiffness: 450, damping: 28 }}
+        transition={{ type: "spring", stiffness: 260, damping: 32, mass: 0.7 }}
       />
       <motion.div
         className="pointer-events-none fixed z-[998] hidden h-2 w-2 rounded-full bg-cyan-300 md:block"
         animate={{ x: pos.x - 4, y: pos.y - 4 }}
-        transition={{ type: "spring", stiffness: 900, damping: 25 }}
+        transition={{ type: "spring", stiffness: 420, damping: 30, mass: 0.5 }}
       />
     </>
   );
 }
 
 function AnimatedBackground() {
-  const orbs = useMemo(() => Array.from({ length: 16 }, (_, i) => i), []);
-  const grid = useMemo(() => Array.from({ length: 70 }, (_, i) => i), []);
+  const shouldReduceMotion = useReducedMotion();
+  const orbs = useMemo(() => Array.from({ length: 12 }, (_, i) => i), []);
+  const grid = useMemo(() => Array.from({ length: 50 }, (_, i) => i), []);
 
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#030014]">
       <motion.div
         className="absolute inset-0 opacity-40"
-        animate={{ backgroundPosition: ["0% 0%", "100% 80%", "0% 0%"] }}
-        transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
+        animate={shouldReduceMotion ? {} : { backgroundPosition: ["0% 0%", "100% 80%", "0% 0%"] }}
+        transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
         style={{
           backgroundImage:
             "radial-gradient(circle at 20% 20%, rgba(0,255,255,.24), transparent 32%), radial-gradient(circle at 80% 10%, rgba(255,0,200,.18), transparent 28%), radial-gradient(circle at 50% 85%, rgba(70,90,255,.22), transparent 34%)",
@@ -233,23 +285,24 @@ function AnimatedBackground() {
         }}
       />
       <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.04)_1px,transparent_1px)] bg-[size:70px_70px] [mask-image:radial-gradient(circle_at_center,black,transparent_78%)]" />
-      <motion.div className="absolute left-1/2 top-1/2 h-[780px] w-[780px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-300/10" animate={{ rotate: 360, scale: [1, 1.08, 1] }} transition={{ rotate: { duration: 40, repeat: Infinity, ease: "linear" }, scale: { duration: 8, repeat: Infinity } }} />
-      <motion.div className="absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-fuchsia-300/10" animate={{ rotate: -360, scale: [1.1, 0.95, 1.1] }} transition={{ rotate: { duration: 28, repeat: Infinity, ease: "linear" }, scale: { duration: 7, repeat: Infinity } }} />
+      <motion.div className="absolute left-1/2 top-1/2 h-[780px] w-[780px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-300/10" animate={shouldReduceMotion ? {} : { rotate: 360, scale: [1, 1.04, 1] }} transition={{ rotate: { duration: 70, repeat: Infinity, ease: "linear" }, scale: { duration: 12, repeat: Infinity, ease: "easeInOut" } }} />
+      <motion.div className="absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-fuchsia-300/10" animate={shouldReduceMotion ? {} : { rotate: -360, scale: [1.05, 0.98, 1.05] }} transition={{ rotate: { duration: 52, repeat: Infinity, ease: "linear" }, scale: { duration: 11, repeat: Infinity, ease: "easeInOut" } }} />
       {orbs.map((i) => (
-        <motion.span key={i} className="absolute h-2 w-2 rounded-full bg-cyan-300/70 shadow-[0_0_24px_rgba(34,211,238,.8)]" style={{ left: `${(i * 19) % 100}%`, top: `${(i * 37) % 100}%` }} animate={{ y: [0, -80, 0], x: [0, i % 2 ? 50 : -50, 0], opacity: [0.15, 1, 0.15] }} transition={{ duration: 7 + (i % 6), repeat: Infinity, delay: i * 0.18 }} />
+        <motion.span key={i} className="absolute h-2 w-2 rounded-full bg-cyan-300/70 shadow-[0_0_24px_rgba(34,211,238,.8)]" style={{ left: `${(i * 19) % 100}%`, top: `${(i * 37) % 100}%` }} animate={shouldReduceMotion ? {} : { y: [0, -42, 0], x: [0, i % 2 ? 26 : -26, 0], opacity: [0.12, 0.7, 0.12] }} transition={{ duration: 12 + (i % 6), repeat: Infinity, delay: i * 0.22, ease: "easeInOut" }} />
       ))}
       <div className="absolute bottom-0 left-0 right-0 grid grid-cols-10 gap-px opacity-10">
         {grid.map((i) => (
-          <motion.div key={i} className="h-20 bg-white" animate={{ opacity: [0.04, 0.22, 0.04] }} transition={{ duration: 3 + (i % 5), repeat: Infinity, delay: i * 0.04 }} />
+          <motion.div key={i} className="h-20 bg-white" animate={shouldReduceMotion ? {} : { opacity: [0.03, 0.13, 0.03] }} transition={{ duration: 5 + (i % 5), repeat: Infinity, delay: i * 0.06, ease: "easeInOut" }} />
         ))}
       </div>
     </div>
   );
 }
 
+
 function SectionTitle({ eyebrow, title, text }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-120px" }} transition={{ duration: 0.8 }} className="mx-auto max-w-4xl text-center">
+    <motion.div initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-120px" }} transition={{ duration: 0.95, ease: smoothEase }} className="mx-auto max-w-4xl text-center">
       <span className="inline-flex rounded-full border border-white/10 bg-white/5 px-5 py-2 text-xs font-black uppercase tracking-[0.25em] text-cyan-200 backdrop-blur-xl">{eyebrow}</span>
       <h2 className="mt-5 text-4xl font-black leading-tight text-white md:text-6xl">{title}</h2>
       <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-300">{text}</p>
@@ -260,8 +313,8 @@ function SectionTitle({ eyebrow, title, text }) {
 function TiltCard({ children, className = "" }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const rotateX = useTransform(y, [-100, 100], [8, -8]);
-  const rotateY = useTransform(x, [-100, 100], [-8, 8]);
+  const rotateX = useTransform(y, [-120, 120], [4, -4]);
+  const rotateY = useTransform(x, [-120, 120], [-4, 4]);
 
   return (
     <motion.div
@@ -275,8 +328,8 @@ function TiltCard({ children, className = "" }) {
         x.set(0);
         y.set(0);
       }}
-      whileHover={{ scale: 1.03 }}
-      transition={{ type: "spring", stiffness: 240, damping: 18 }}
+      whileHover={{ scale: 1.018 }}
+      transition={hoverSpring}
       className={className}
     >
       {children}
@@ -288,6 +341,15 @@ function App() {
   const [menu, setMenu] = useState(false);
   const [activeFaq, setActiveFaq] = useState(0);
   useMemo(() => runDataTests(), []);
+
+  useEffect(() => {
+    document.documentElement.style.scrollBehavior = "smooth";
+    document.body.style.overscrollBehavior = "none";
+    return () => {
+      document.documentElement.style.scrollBehavior = "auto";
+      document.body.style.overscrollBehavior = "auto";
+    };
+  }, []);
 
   return (
     <div className="relative min-h-screen cursor-none overflow-hidden bg-[#030014] text-white selection:bg-cyan-300 selection:text-black">
@@ -306,7 +368,7 @@ function App() {
           <a href="#contact" className="hidden rounded-full bg-white px-5 py-3 text-sm font-black text-black transition hover:bg-cyan-200 md:block">Start Project</a>
         </nav>
         {menu && (
-          <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} className="border-t border-white/10 bg-black/70 px-5 py-4 backdrop-blur-2xl md:hidden">
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: smoothEase }} className="border-t border-white/10 bg-black/70 px-5 py-4 backdrop-blur-2xl md:hidden">
             {nav.map((item) => (
               <a key={item} onClick={() => setMenu(false)} href={`#${item.toLowerCase()}`} className="block rounded-2xl px-4 py-4 font-bold text-slate-200 hover:bg-white/10">{item}</a>
             ))}
@@ -318,17 +380,17 @@ function App() {
         <section id="studio" className="relative flex min-h-screen items-center px-5 pb-20 pt-32">
           <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_.95fr]">
             <div>
-              <motion.div initial={{ opacity: 0, y: 35 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="mb-6 inline-flex items-center gap-3 rounded-full border border-cyan-300/20 bg-cyan-300/10 px-5 py-2 text-sm font-bold text-cyan-100 backdrop-blur-xl">
+              <motion.div initial={{ opacity: 0, y: 35 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.95, ease: smoothEase }} className="mb-6 inline-flex items-center gap-3 rounded-full border border-cyan-300/20 bg-cyan-300/10 px-5 py-2 text-sm font-bold text-cyan-100 backdrop-blur-xl">
                 <span className="relative flex h-3 w-3"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-300 opacity-75" /><span className="relative inline-flex h-3 w-3 rounded-full bg-cyan-300" /></span>
                 Available for digital transformation
               </motion.div>
-              <motion.h1 initial={{ opacity: 0, y: 45 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.1 }} className="max-w-5xl text-5xl font-black leading-[0.95] tracking-[-0.06em] md:text-8xl lg:text-9xl">
+              <motion.h1 initial={{ opacity: 0, y: 45 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.05, delay: 0.1, ease: smoothEase }} className="max-w-5xl text-5xl font-black leading-[0.95] tracking-[-0.06em] md:text-8xl lg:text-9xl">
                 {company.headline.split("Futuristic")[0]}
                 <span className="block bg-gradient-to-r from-cyan-200 via-fuchsia-300 to-orange-200 bg-clip-text text-transparent">Futuristic</span>
                 <span className="block">Digital Experiences</span>
               </motion.h1>
-              <motion.p initial={{ opacity: 0, y: 35 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.25 }} className="mt-8 max-w-2xl text-lg leading-8 text-slate-300 md:text-xl">{company.subline}</motion.p>
-              <motion.div initial={{ opacity: 0, y: 35 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.38 }} className="mt-10 flex flex-col gap-4 sm:flex-row">
+              <motion.p initial={{ opacity: 0, y: 35 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.95, delay: 0.25, ease: smoothEase }} className="mt-8 max-w-2xl text-lg leading-8 text-slate-300 md:text-xl">{company.subline}</motion.p>
+              <motion.div initial={{ opacity: 0, y: 35 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.95, delay: 0.38, ease: smoothEase }} className="mt-10 flex flex-col gap-4 sm:flex-row">
                 <MagneticButton href="#work">View Portfolio</MagneticButton>
                 <MagneticButton href="#services" variant="ghost">Explore Studio</MagneticButton>
               </motion.div>
@@ -345,29 +407,29 @@ function App() {
                 <div className="p-6">
                   <div className="grid grid-cols-2 gap-4">
                     {stats.map(([num, label], i) => (
-                      <motion.div key={label} initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 + i * 0.1 }} className="rounded-3xl border border-white/10 bg-white/[0.06] p-5">
+                      <motion.div key={label} initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 + i * 0.1, duration: 0.8, ease: smoothEase }} className="rounded-3xl border border-white/10 bg-white/[0.06] p-5">
                         <p className="text-3xl font-black text-white">{num}</p><p className="mt-1 text-sm text-slate-400">{label}</p>
                       </motion.div>
                     ))}
                   </div>
-                  <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 4, repeat: Infinity }} className="mt-5 rounded-3xl bg-gradient-to-br from-cyan-400/20 via-fuchsia-500/20 to-orange-400/20 p-6">
+                  <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} className="mt-5 rounded-3xl bg-gradient-to-br from-cyan-400/20 via-fuchsia-500/20 to-orange-400/20 p-6">
                     <p className="text-sm font-black uppercase tracking-[0.22em] text-cyan-200">Digital Engine</p><h3 className="mt-3 text-3xl font-black">Strategy + Design + Code</h3>
-                    <div className="mt-6 h-3 overflow-hidden rounded-full bg-white/10"><motion.div className="h-full rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-400" animate={{ width: ["20%", "96%", "55%", "88%"] }} transition={{ duration: 6, repeat: Infinity }} /></div>
+                    <div className="mt-6 h-3 overflow-hidden rounded-full bg-white/10"><motion.div className="h-full rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-400" animate={{ width: ["20%", "96%", "55%", "88%"] }} transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }} /></div>
                   </motion.div>
                 </div>
               </div>
             </TiltCard>
           </div>
-        </section>
+        </section> 
 
         <section id="services" className="px-5 py-28">
           <SectionTitle eyebrow="Capabilities" title="Not a Template. A Digital Experience System." text="Every section is designed like a futuristic portfolio: animated cards, moving background, cursor aura, glassmorphism and premium gradients." />
           <div className="mx-auto mt-16 grid max-w-7xl gap-5 md:grid-cols-2 lg:grid-cols-3">
             {services.map((item, i) => (
               <TiltCard key={item.title} className="group relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.055] backdrop-blur-2xl">
-                <div className="relative h-48 overflow-hidden"><img src={item.image} alt={item.title} className="h-full w-full object-cover opacity-75 transition duration-700 group-hover:scale-110" /><div className={`absolute inset-0 bg-gradient-to-br ${item.color} opacity-30`} /></div>
+                <div className="relative h-48 overflow-hidden"><img src={item.image} alt={item.title} className="h-full w-full object-cover opacity-75 transition duration-1000 ease-out group-hover:scale-105" /><div className={`absolute inset-0 bg-gradient-to-br ${item.color} opacity-30`} /></div>
                 <div className="relative p-7">
-                  <div className="flex items-center justify-between"><span className={`rounded-2xl bg-gradient-to-r ${item.color} px-4 py-2 text-sm font-black text-white shadow-lg`}>{item.no}</span><motion.span animate={{ rotate: [0, 360] }} transition={{ duration: 12 + i, repeat: Infinity, ease: "linear" }} className="text-3xl">✦</motion.span></div>
+                  <div className="flex items-center justify-between"><span className={`rounded-2xl bg-gradient-to-r ${item.color} px-4 py-2 text-sm font-black text-white shadow-lg`}>{item.no}</span><motion.span animate={{ rotate: [0, 360] }} transition={{ duration: 22 + i, repeat: Infinity, ease: "linear" }} className="text-3xl">✦</motion.span></div>
                   <h3 className="mt-8 text-2xl font-black text-white">{item.title}</h3><p className="mt-4 leading-7 text-slate-300">{item.text}</p>
                   <div className="mt-8 flex items-center justify-between border-t border-white/10 pt-5"><span className="text-xs font-black uppercase tracking-[0.22em] text-slate-400">Explore</span><span className="grid h-11 w-11 place-items-center rounded-full bg-white text-black transition group-hover:rotate-[-35deg]">→</span></div>
                 </div>
@@ -380,8 +442,8 @@ function App() {
           <SectionTitle eyebrow="Selected Work" title="Portfolio Built Like a Product Showcase" text="Real looking case-study blocks with images, metrics and premium presentation." />
           <div className="mx-auto mt-16 max-w-7xl space-y-7">
             {works.map((work, i) => (
-              <motion.div key={work.title} initial={{ opacity: 0, x: i % 2 ? 80 : -80 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.8 }} className={`group grid overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.055] backdrop-blur-2xl md:grid-cols-2 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}>
-                <div className="relative min-h-80 overflow-hidden"><img src={work.image} alt={work.title} className="h-full min-h-80 w-full object-cover opacity-80 transition duration-700 group-hover:scale-110" /><div className="absolute inset-0 bg-gradient-to-br from-cyan-500/20 via-fuchsia-500/20 to-black/70" /><motion.div animate={{ y: [0, -16, 0] }} transition={{ duration: 4, repeat: Infinity, delay: i * 0.3 }} className="absolute bottom-7 left-7 right-7 rounded-3xl border border-white/10 bg-black/50 p-5 backdrop-blur-xl"><p className="text-xs font-black uppercase tracking-[0.25em] text-cyan-200">Live Preview</p><div className="mt-4 grid grid-cols-3 gap-3"><div className="h-14 rounded-2xl bg-white/10" /><div className="h-14 rounded-2xl bg-white/10" /><div className="h-14 rounded-2xl bg-white/10" /></div></motion.div></div>
+              <motion.div key={work.title} initial={{ opacity: 0, x: i % 2 ? 80 : -80 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.95, ease: smoothEase }} className={`group grid overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.055] backdrop-blur-2xl md:grid-cols-2 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}>
+                <div className="relative min-h-80 overflow-hidden"><img src={work.image} alt={work.title} className="h-full min-h-80 w-full object-cover opacity-80 transition duration-700 group-hover:scale-110" /><div className="absolute inset-0 bg-gradient-to-br from-cyan-500/20 via-fuchsia-500/20 to-black/70" /><motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 6, repeat: Infinity, delay: i * 0.3, ease: "easeInOut" }} className="absolute bottom-7 left-7 right-7 rounded-3xl border border-white/10 bg-black/60 p-5 backdrop-blur-xl"><p className="text-xs font-black uppercase tracking-[0.25em] text-cyan-200">Project Highlights</p><div className="mt-4 grid gap-3">{work.points.map((point) => (<div key={point} className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-sm font-bold text-white"><span className="grid h-7 w-7 place-items-center rounded-full bg-cyan-300 text-black">✓</span>{point}</div>))}</div></motion.div></div>
                 <div className="flex flex-col justify-center p-8 md:p-12"><p className="text-sm font-black uppercase tracking-[0.25em] text-cyan-200">{work.type}</p><h3 className="mt-4 text-3xl font-black md:text-5xl">{work.title}</h3><p className="mt-5 max-w-xl text-lg leading-8 text-slate-300">Premium interface, scalable architecture, clean code and conversion-focused user journey.</p><div className="mt-8 inline-flex w-fit rounded-full border border-white/10 bg-white/5 px-5 py-3 font-black text-white">{work.stat}</div></div>
               </motion.div>
             ))}
@@ -407,7 +469,7 @@ function App() {
         <section className="px-5 py-28">
           <SectionTitle eyebrow="Industries" title="We Build for Multiple Business Domains" text="Flexible solutions for startups, enterprises, institutions and growing digital brands." />
           <div className="mx-auto mt-14 grid max-w-7xl grid-cols-2 gap-4 md:grid-cols-4">
-            {industries.map((item, i) => (<motion.div key={item} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.05 }} className="rounded-3xl border border-white/10 bg-white/[0.055] p-6 text-center font-black backdrop-blur-2xl hover:bg-white/10">{item}</motion.div>))}
+            {industries.map((item, i) => (<motion.div key={item} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.05, duration: 0.7, ease: smoothEase }} className="rounded-3xl border border-white/10 bg-white/[0.055] p-6 text-center font-black backdrop-blur-2xl hover:bg-white/10">{item}</motion.div>))}
           </div>
         </section>
 
@@ -415,7 +477,7 @@ function App() {
           <SectionTitle eyebrow="Process" title="From Raw Idea to Launch-Ready System" text="A smooth animated process flow that shows how projects move from planning to production." />
           <div className="mx-auto mt-16 grid max-w-7xl gap-6 md:grid-cols-4">
             {process.map(([title, text], i) => (
-              <motion.div key={title} initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="relative rounded-[2rem] border border-white/10 bg-white/[0.055] p-7 backdrop-blur-2xl">
+              <motion.div key={title} initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1, duration: 0.75, ease: smoothEase }} className="relative rounded-[2rem] border border-white/10 bg-white/[0.055] p-7 backdrop-blur-2xl">
                 <div className="absolute -top-5 left-7 grid h-12 w-12 place-items-center rounded-2xl bg-white text-xl font-black text-black">{i + 1}</div><h3 className="mt-10 text-2xl font-black">{title}</h3><p className="mt-4 leading-7 text-slate-300">{text}</p>
               </motion.div>
             ))}
@@ -424,12 +486,64 @@ function App() {
 
         <section className="px-5 py-28">
           <SectionTitle eyebrow="Tech Stack" title="Modern Tools. Fast Execution." text="Technologies are displayed as moving tags to make the page feel dynamic and modern." />
-          <div className="mx-auto mt-14 max-w-7xl overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.04] py-8 backdrop-blur-2xl"><motion.div className="flex gap-4 whitespace-nowrap" animate={{ x: [0, -900] }} transition={{ duration: 22, repeat: Infinity, ease: "linear" }}>{[...stack, ...stack, ...stack].map((t, i) => (<span key={`${t}-${i}`} className="rounded-full border border-white/10 bg-black/40 px-7 py-4 text-lg font-black text-white shadow-xl">{t}</span>))}</motion.div></div>
+          <div className="mx-auto mt-14 max-w-7xl overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.04] py-8 backdrop-blur-2xl"><motion.div className="flex gap-4 whitespace-nowrap" animate={{ x: [0, -900] }} transition={{ duration: 36, repeat: Infinity, ease: "linear" }}>{[...stack, ...stack, ...stack].map((t, i) => (<span key={`${t}-${i}`} className="rounded-full border border-white/10 bg-black/40 px-7 py-4 text-lg font-black text-white shadow-xl">{t}</span>))}</motion.div></div>
+        </section>
+
+        <section className="px-5 py-28">
+          <SectionTitle eyebrow="Why Choose Us" title="More Than Development, We Build Digital Trust" text="Codentrixx focuses on premium design, scalable engineering and growth-ready digital presence." />
+          <div className="mx-auto mt-16 grid max-w-7xl gap-6 md:grid-cols-3">
+            {whyChoose.map(([no, title, text]) => (
+              <motion.div key={title} whileHover={{ y: -8 }} className="rounded-[2rem] border border-white/10 bg-white/[0.055] p-8 backdrop-blur-2xl">
+                <span className="text-5xl font-black text-cyan-200">{no}</span>
+                <h3 className="mt-6 text-2xl font-black">{title}</h3>
+                <p className="mt-4 leading-7 text-slate-300">{text}</p>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+
+        <section className="px-5 py-28">
+          <SectionTitle eyebrow="Solutions" title="Complete Digital Solutions for Growing Brands" text="From idea validation to launch, we create practical technology systems for modern businesses." />
+          <div className="mx-auto mt-16 grid max-w-7xl gap-5 md:grid-cols-2 lg:grid-cols-4">
+            {solutions.map(([title, text], i) => (
+              <motion.div key={title} initial={{ opacity: 0, y: 35 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08, duration: 0.75, ease: smoothEase }} className="rounded-[2rem] border border-white/10 bg-white/[0.055] p-7 backdrop-blur-2xl">
+                <div className="mb-7 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-cyan-300 to-fuchsia-300 text-xl font-black text-black">{i + 1}</div>
+                <h3 className="text-2xl font-black">{title}</h3>
+                <p className="mt-4 leading-7 text-slate-300">{text}</p>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+
+        <section className="px-5 py-20">
+          <div className="mx-auto grid max-w-7xl overflow-hidden rounded-[2.5rem] border border-white/10 bg-white/[0.055] backdrop-blur-2xl lg:grid-cols-[1fr_1.2fr]">
+            <div className="bg-gradient-to-br from-cyan-300 via-fuchsia-300 to-orange-300 p-10 text-black md:p-14">
+              <p className="text-sm font-black uppercase tracking-[0.25em]">Company Impact</p>
+              <h2 className="mt-5 text-4xl font-black leading-tight md:text-6xl">Built for speed, trust and scale.</h2>
+              <p className="mt-5 text-lg font-semibold leading-8">A bigger website needs stronger brand proof. This section adds metrics, credibility and a clean corporate feel.</p>
+            </div>
+            <div className="grid gap-4 p-8 sm:grid-cols-2 md:p-10">
+              {achievements.map(([num, label]) => (
+                <div key={label} className="rounded-3xl border border-white/10 bg-black/30 p-7">
+                  <p className="text-4xl font-black text-white">{num}</p>
+                  <p className="mt-2 text-slate-400">{label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="px-5 py-20">
+          <div className="mx-auto max-w-7xl rounded-[2.5rem] border border-white/10 bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-orange-300 p-10 text-center text-black md:p-16">
+            <h2 className="text-4xl font-black md:text-6xl">Let’s Build Your Digital Presence</h2>
+            <p className="mx-auto mt-5 max-w-2xl text-lg font-semibold">From company websites to AI platforms, Codentrixx delivers modern, secure and scalable digital solutions.</p>
+            <a href="#contact" className="mt-8 inline-flex rounded-full bg-black px-8 py-4 font-black text-white">Start Your Project →</a>
+          </div>
         </section>
 
         <section className="px-5 py-28">
           <SectionTitle eyebrow="Clients" title="What Our Clients Say" text="Feedback from businesses that trust our design and development process." />
-          <div className="mx-auto mt-14 grid max-w-7xl gap-5 md:grid-cols-3">{testimonials.map(([name, role, text]) => (<motion.div key={name} whileHover={{ y: -10 }} className="rounded-[2rem] border border-white/10 bg-white/[0.055] p-7 backdrop-blur-2xl"><div className="mb-5 text-yellow-300">★★★★★</div><p className="leading-7 text-slate-300">“{text}”</p><div className="mt-7 flex items-center gap-3"><div className="grid h-12 w-12 place-items-center rounded-full bg-white text-black font-black">{name[0]}</div><div><h4 className="font-black">{name}</h4><p className="text-sm text-slate-400">{role}</p></div></div></motion.div>))}</div>
+          <div className="mx-auto mt-14 grid max-w-7xl gap-5 md:grid-cols-3">{testimonials.map(([name, role, text]) => (<motion.div key={name} whileHover={{ y: -6 }} className="rounded-[2rem] border border-white/10 bg-white/[0.055] p-7 backdrop-blur-2xl"><div className="mb-5 text-yellow-300">★★★★★</div><p className="leading-7 text-slate-300">“{text}”</p><div className="mt-7 flex items-center gap-3"><div className="grid h-12 w-12 place-items-center rounded-full bg-white text-black font-black">{name[0]}</div><div><h4 className="font-black">{name}</h4><p className="text-sm text-slate-400">{role}</p></div></div></motion.div>))}</div>
         </section>
 
         <section className="px-5 py-28">
@@ -445,7 +559,241 @@ function App() {
         </section>
       </main>
 
-      <footer className="relative z-10 border-t border-white/10 px-5 py-10"><div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 md:flex-row md:items-center"><LogoMark /><p className="text-slate-400">© 2026 Creative technology portfolio. Built with React, Tailwind CSS and Framer Motion.</p><div className="flex gap-3">{["in", "ig", "x", "gh"].map((s) => (<a key={s} href="#" className="grid h-12 w-12 place-items-center rounded-full border border-white/10 bg-white/5 text-sm font-black uppercase hover:bg-white hover:text-black">{s}</a>))}</div></div></footer>
+      <footer className="relative z-10 overflow-hidden border-t border-white/10 bg-[#030014] px-5 py-16 text-white">
+  {/* Background Effects */}
+  <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(34,211,238,.14),transparent_30%),radial-gradient(circle_at_80%_40%,rgba(217,70,239,.12),transparent_28%)]" />
+
+  <div className="relative mx-auto max-w-7xl">
+    
+    {/* TOP CTA */}
+    <div className="mb-16 overflow-hidden rounded-[32px] border border-white/10 bg-white/[0.03] p-8 backdrop-blur-2xl md:p-12">
+      <div className="flex flex-col items-center justify-between gap-8 lg:flex-row">
+        
+        <div>
+          <span className="inline-flex items-center rounded-full border border-cyan-400/20 bg-cyan-400/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-200">
+            Newsletter
+          </span>
+
+          <h2 className="mt-5 text-3xl font-black leading-tight md:text-5xl">
+            Stay <span className="bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-orange-300 bg-clip-text text-transparent">Updated</span>
+          </h2>
+
+          <p className="mt-4 max-w-xl text-slate-300">
+            Subscribe to get the latest updates, AI insights, cloud innovations and software engineering trends from our team.
+          </p>
+        </div>
+
+        <div className="flex w-full max-w-xl flex-col gap-4 sm:flex-row">
+          <input
+            type="email"
+            placeholder="Enter your email"
+            className="h-14 flex-1 rounded-2xl border border-white/10 bg-white/5 px-5 text-white outline-none backdrop-blur-xl placeholder:text-slate-500 focus:border-cyan-300"
+          />
+
+          <button className="h-14 rounded-2xl bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-orange-300 px-8 text-sm font-black uppercase tracking-[0.16em] text-black transition hover:scale-105">
+            Subscribe
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {/* MAIN FOOTER */}
+    <div className="grid gap-12 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
+      
+      {/* COMPANY INFO */}
+      <div>
+        <LogoMark />
+
+        <p className="mt-6 max-w-md text-lg leading-8 text-slate-300">
+          Powering your digital presence with AI, cloud, analytics and modern
+          software solutions. We build fast, secure and scalable digital products.
+        </p>
+
+        <div className="mt-8 space-y-5">
+          <a
+            href="mailto:info@codentrixx.in"
+            className="flex items-center gap-3 text-slate-300 transition hover:text-cyan-200"
+          >
+            ✉ info@codentrixx.in
+          </a>
+
+          <a
+            href="tel:+916260677238"
+            className="flex items-center gap-3 text-slate-300 transition hover:text-cyan-200"
+          >
+            ☎ +91 6260677238
+          </a>
+
+          <p className="flex items-start gap-3 text-slate-300">
+            ⌖ C-16, 2nd Floor Above Central Bank near Reliance Trends
+            Indrapuri, Bhopal, MP India
+          </p>
+        </div>
+      </div>
+
+      {/* COMPANY */}
+      <div>
+        <h3 className="text-lg font-black text-white">
+          Company
+        </h3>
+
+        <div className="mt-6 space-y-4 text-slate-400">
+          <a href="/about" className="block transition hover:text-cyan-200">
+            About Us
+          </a>
+
+          <a href="/portfolio" className="block transition hover:text-cyan-200">
+            Portfolio
+          </a>
+
+          <a href="/careers" className="block transition hover:text-cyan-200">
+            Careers
+          </a>
+
+          <a href="/contact" className="block transition hover:text-cyan-200">
+            Contact
+          </a>
+        </div>
+      </div>
+
+      {/* SERVICES */}
+      <div>
+        <h3 className="text-lg font-black text-white">
+          Services
+        </h3>
+
+        <div className="mt-6 space-y-4 text-slate-400">
+          <a href="/services#ai" className="block transition hover:text-cyan-200">
+            AI & Machine Learning
+          </a>
+
+          <a href="/services#web" className="block transition hover:text-cyan-200">
+            Web Development
+          </a>
+
+          <a href="/services#cloud" className="block transition hover:text-cyan-200">
+            Cloud & DevOps
+          </a>
+
+          <a href="/services#analytics" className="block transition hover:text-cyan-200">
+            Data Analytics
+          </a>
+        </div>
+      </div>
+
+      {/* RESOURCES */}
+      <div>
+        <h3 className="text-lg font-black text-white">
+          Resources
+        </h3>
+
+        <div className="mt-6 space-y-4 text-slate-400">
+          <a href="/blog" className="block transition hover:text-cyan-200">
+            Blog
+          </a>
+
+          <a href="/case-study" className="block transition hover:text-cyan-200">
+            Case Studies
+          </a>
+
+          <a href="/docs" className="block transition hover:text-cyan-200">
+            Documentation
+          </a>
+
+          <a href="/support" className="block transition hover:text-cyan-200">
+            Support
+          </a>
+        </div>
+      </div>
+
+      {/* CONNECT */}
+      <div>
+        <h3 className="text-lg font-black text-white">
+          Connect
+        </h3>
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a
+            href="https://www.linkedin.com/company/codentrixx/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/5 text-sm font-black uppercase text-slate-300 backdrop-blur-xl transition hover:bg-white hover:text-black"
+          >
+            in
+          </a>
+
+          <a
+            href="https://www.instagram.com/codentrixx.in"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/5 text-sm font-black uppercase text-slate-300 backdrop-blur-xl transition hover:bg-white hover:text-black"
+          >
+            ig
+          </a>
+
+          <a
+            href="https://github.com/harshpatle10"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/5 text-sm font-black uppercase text-slate-300 backdrop-blur-xl transition hover:bg-white hover:text-black"
+          >
+            gh
+          </a>
+
+          <a
+            href="https://x.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/5 text-sm font-black uppercase text-slate-300 backdrop-blur-xl transition hover:bg-white hover:text-black"
+          >
+            x
+          </a>
+        </div>
+
+        <a
+          href="/contact"
+          className="mt-8 inline-flex rounded-full bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-orange-300 px-6 py-4 text-sm font-black uppercase tracking-[0.16em] text-black transition hover:scale-105"
+        >
+          Start Project →
+        </a>
+      </div>
+    </div>
+
+    {/* BOTTOM */}
+    <div className="mt-16 flex flex-col gap-5 border-t border-white/10 pt-8 md:flex-row md:items-center md:justify-between">
+      <p className="text-slate-400">
+        © 2026{" "}
+        <span className="font-black text-white">
+          CODENTRIXX INNOVATION SOLUTIONS Pvt Ltd.
+        </span>{" "}
+        All rights reserved.
+      </p>
+
+      <div className="flex gap-6 text-sm font-bold text-slate-400">
+        <a href="/privacy" className="transition hover:text-cyan-200">
+          Privacy Policy
+        </a>
+
+        <a href="/terms" className="transition hover:text-cyan-200">
+          Terms
+        </a>
+
+        <a href="/support" className="transition hover:text-cyan-200">
+          Support
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {/* SCROLL TOP */}
+  <a
+    href="#hero"
+    className="fixed bottom-8 right-8 z-50 grid h-14 w-14 place-items-center rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-400 text-2xl text-black shadow-[0_0_40px_rgba(34,211,238,.5)] transition hover:scale-110"
+  >
+    ↑
+  </a>
+</footer>
+
     </div>
   );
 }
